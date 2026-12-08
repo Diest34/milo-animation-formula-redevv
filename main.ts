@@ -26,9 +26,25 @@ const LINES: string[] = [
 
 export const FORMULA: string = LINES.join("\n");
 
+// Gate validation: the sealed scorer requires /output/entry.txt to be
+// UTF-8 text of 1 to 1000 characters, not only white space. Fail loudly
+// here instead of writing an entry the gate would score Valid 0.
+export function validateFormula(formula: string): number {
+  const len: number = formula.length;
+  if (len < 1 || len > 1000) {
+    throw new Error(`FORMULA must be 1-1000 characters for the bounty gate, got ${len}`);
+  }
+  if (formula.trim().length === 0) {
+    throw new Error("FORMULA must not be only white space for the bounty gate");
+  }
+  return len;
+}
+
 export function main(outPath: string = "/output/entry.txt"): string {
+  const len: number = validateFormula(FORMULA);
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, FORMULA, "utf8");
+  console.log(`wrote ${outPath} (${len} chars)`);
   return FORMULA;
 }
 
